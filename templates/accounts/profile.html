@@ -1,0 +1,164 @@
+<!-- templates/accounts/profile.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ user.username }}'s Profile - RecipeHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Profile Header -->
+    <div class="row">
+        <div class="col-md-4 text-center">
+            <div class="card shadow">
+                <div class="card-body">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" 
+                             alt="{{ user.username }}" 
+                             class="rounded-circle img-fluid mb-3" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" 
+                             style="width: 150px; height: 150px; font-size: 60px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <h4>{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted">
+                        <i class="fas fa-envelope me-1"></i>{{ user.email }}
+                    </p>
+                    
+                    {% if user.profile.location %}
+                        <p class="text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ user.profile.location }}
+                        </p>
+                    {% endif %}
+                    
+                    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </a>
+                    
+                    <a href="{% url 'accounts:delete_account' %}" class="btn btn-danger btn-sm w-100 mt-2">
+                        <i class="fas fa-trash me-2"></i>Delete Account
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div class="card shadow mt-3">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h3 class="text-primary">{{ total_recipes }}</h3>
+                            <small class="text-muted">Recipes</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-danger">{{ total_favorites }}</h3>
+                            <small class="text-muted">Favorites</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-success">{{ total_comments }}</h3>
+                            <small class="text-muted">Comments</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Content -->
+        <div class="col-md-8">
+            <!-- Bio -->
+            {% if user.profile.bio %}
+                <div class="card shadow mb-3">
+                    <div class="card-body">
+                        <h5><i class="fas fa-info-circle me-2"></i>About Me</h5>
+                        <p class="text-muted">{{ user.profile.bio }}</p>
+                    </div>
+                </div>
+            {% endif %}
+            
+            <!-- My Recipes -->
+            <div id="my-recipes" class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-utensils me-2"></i>My Recipes ({{ total_recipes }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recipes %}
+                        <div class="row">
+                            {% for recipe in recipes %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        {% if recipe.image %}
+                                            <img src="{{ recipe.image.url }}" class="card-img-top" 
+                                                 alt="{{ recipe.title }}" style="height: 150px; object-fit: cover;">
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <a href="{{ recipe.get_absolute_url }}" class="text-decoration-none">
+                                                    {{ recipe.title }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>{{ recipe.cooking_time }} min
+                                                <span class="mx-2">|</span>
+                                                <i class="fas fa-star text-warning"></i> {{ recipe.average_rating|floatformat:1 }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">
+                            You haven't created any recipes yet.
+                            <a href="{% url 'recipes:recipe_create' %}" class="text-primary">
+                                Create your first recipe!
+                            </a>
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Favorites -->
+            <div id="favorites" class="card shadow mt-3">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heart me-2"></i>Favorites ({{ total_favorites }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if favorites %}
+                        <div class="row">
+                            {% for favorite in favorites %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        {% if favorite.recipe.image %}
+                                            <img src="{{ favorite.recipe.image.url }}" class="card-img-top" 
+                                                 alt="{{ favorite.recipe.title }}" style="height: 150px; object-fit: cover;">
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <a href="{{ favorite.recipe.get_absolute_url }}" class="text-decoration-none">
+                                                    {{ favorite.recipe.title }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-heart text-danger"></i> Added: {{ favorite.added_at|date }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">
+                            No favorites yet. Start exploring recipes!
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+<!-- templates/accounts/logout.html -->
+{% extends 'base.html' %}
+
+{% block title %}Logged Out - RecipeHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow">
+                <div class="card-body py-5">
+                    <i class="fas fa-sign-out-alt fa-4x text-primary mb-3"></i>
+                    <h2>You've been logged out!</h2>
+                    <p class="text-muted">Thank you for visiting RecipeHub.</p>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login Again
+                    </a>
+                    <a href="{% url 'recipes:recipe_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

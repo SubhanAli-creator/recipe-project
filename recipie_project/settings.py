@@ -27,7 +27,13 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@recipehub.com'
 
+# Login/Logout Redirects
+LOGIN_REDIRECT_URL = 'recipes:recipe_list'
+LOGOUT_REDIRECT_URL = 'recipes:recipe_list'
+LOGIN_URL = 'accounts:login'
 # Application definition
 
 INSTALLED_APPS = [
@@ -57,7 +63,6 @@ TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [BASE_DIR / 'templates'],
-        'DIRS': [],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
